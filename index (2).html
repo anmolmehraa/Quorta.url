@@ -1,0 +1,601 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Quorta</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script><script>tailwind.config={theme:{extend:{colors:{cream:"#F7F2E8",ivory:"#EDE4D5",espresso:"#3B2A22",coffee:"#795C48",caramel:"#B68A60",beige:"#DED2C1"},fontFamily:{serif:['"Cormorant Garamond"',"Georgia","serif"],sans:['"DM Sans"',"system-ui","sans-serif"]},boxShadow:{soft:"0 10px 30px -14px rgba(59,42,34,.28)"}}}};</script>
+<style>html{scroll-behavior:smooth;scroll-padding-top:80px;color-scheme:light}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:#F7F2E8;color:#3B2A22;font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;margin:0}
+:focus-visible{outline:2px solid #B68A60;outline-offset:3px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:9999px;padding:.75rem 1.5rem;font-size:.875rem;font-weight:500;transition:background-color .2s,border-color .2s;cursor:pointer;border:1px solid transparent;text-decoration:none;font-family:inherit}
+.btn-primary{background:#3B2A22;color:#F7F2E8}.btn-primary:hover{background:#795C48}
+.btn-ghost{border-color:#DED2C1;color:#3B2A22;background:transparent}.btn-ghost:hover{border-color:#B68A60;background:#EDE4D5}
+.field{width:100%;box-sizing:border-box;border-radius:.75rem;border:1px solid #DED2C1;background:#F7F2E8;padding:.75rem 1rem;font-size:.875rem;color:#3B2A22;font-family:inherit}
+.field:focus{border-color:#B68A60;outline:none}
+.label{display:block;margin-bottom:.375rem;font-size:.875rem;font-weight:500;color:#795C48}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero-in>*{animation:rise .8s ease both}.hero-in>*:nth-child(2){animation-delay:.1s}.hero-in>*:nth-child(3){animation-delay:.2s}.hero-in>*:nth-child(4){animation-delay:.3s}
+@media print{@page{margin:14mm}body *{visibility:hidden}#resume-sheet,#resume-sheet *{visibility:visible}#resume-sheet{position:absolute;inset:0;border:0!important;box-shadow:none!important;padding:0!important;background:#fff!important}}
+#resume-sheet,#resume-sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}/* Opening animation */
+.intro { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: #F7F2E8; cursor: pointer; transition: transform .9s cubic-bezier(.76, 0, .24, 1); }
+.intro-exit { transform: translateY(-100%); pointer-events: none; }
+.intro-inner { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.intro-inner > img { animation: introLogo .9s cubic-bezier(.2, .7, .2, 1) both; }
+.intro-word { display: flex; overflow: hidden; padding-bottom: .1em; font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(2.5rem, 9vw, 4.5rem); font-weight: 600; color: #3B2A22; }
+.intro-word span { display: inline-block; transform: translateY(110%); animation: introRise .7s cubic-bezier(.2, .7, .2, 1) forwards; }
+.intro-line { height: 2px; width: 0; background: #B68A60; animation: introLine 1s .9s cubic-bezier(.65, 0, .35, 1) forwards; }
+@keyframes introLogo { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes introRise { to { transform: none; } }
+@keyframes introLine { to { width: min(14rem, 50vw); } }
+html:not([data-intro="done"]) .hero-in > * { opacity: 0; animation-play-state: paused; }
+</style></head><body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect}=React;
+const ic=(d)=>({size=16})=><svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d.map((x,i)=><path key={i} d={x}/>)}</svg>;
+const Menu=ic(["M4 6h16","M4 12h16","M4 18h16"]),X=ic(["M18 6 6 18","M6 6l12 12"]),Plus=ic(["M5 12h14","M12 5v14"]),Trash2=ic(["M3 6h18","M8 6V4h8v2","M19 6l-1 14H6L5 6"]),Pencil=ic(["M17 3l4 4L8 20l-5 1 1-5z"]),Download=ic(["M12 3v12","M7 10l5 5 5-5","M4 21h16"]),Mail=ic(["M3 5h18v14H3z","M3 7l9 6 9-6"]),Check=ic(["M5 12l5 5 9-10"]);
+// ─────────────────────────────────────────────────────────────
+//  EDIT THIS FILE to make the site yours.
+//  Anything wrapped in [square brackets] is a placeholder.
+//  Skills and projects can also be edited live in the browser
+//  (use "Edit content" in the footer); those edits are saved in
+//  this browser only, so copy final values back here to publish.
+// ─────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+//  EDIT THIS FILE to make the site yours.
+//  Anything wrapped in [square brackets] is a placeholder.
+//  Skills and projects can also be edited live in the browser
+//  (use "Edit content" in the footer); those edits are saved in
+//  this browser only, so copy final values back here to publish.
+// ─────────────────────────────────────────────────────────────
+const profile = {
+  name: "Anmol",
+  initials: "A",
+  tagline: "An individual with curiosity, creativity, and a passion for learning.",
+  intro: "I’m a Class 12 student from Jagraon, India, learning computers and programming one skill at a time.",
+  location: "Jagraon, India",
+  email: "anmolmehraanmil@gmail.com",
+  phone: "",            // optional
+  about: [
+    "I’m Anmol, from Jagraon, India. I’m studying in Class 12 and building a foundation in computers, including C, C++ and Microsoft Office.",
+    "I enjoy working with computers and computer-based tasks, and I’m using this time to learn and explore.",
+  ],
+  qualities: ["Eager to learn more about computers", "Wants to make this website more useful"],
+  goals: "I don’t have a specific goal yet. For now I’m exploring computer-based work and learning as I go.",
+  interests: ["Computers", "Computer-based work"],
+  education: [
+    { title: "Class 12 (Senior Secondary)", place: "RK Sen. Sec. School", period: "Expected 2027", note: "" },
+  ],
+  objective: "To keep learning and to explore work that involves computers.",
+  achievements: [],
+  experience: [],       // leave empty if not applicable. Example item:
+  // { title: "[Role]", place: "[Organisation]", period: "[Start – End]", note: "[What you did]" }
+};
+
+// Leave a url empty ("") to hide that link.
+const socials = [
+  { label: "Instagram", url: "https://www.instagram.com/itz_anmol278/" },
+];
+
+const defaultSkills = [
+  { id: "technical", category: "Technical Skills", items: ["Computer basics", "C", "C++", "MS Office", "MS Word", "MS Excel"] },
+];
+
+// Images are found automatically: put a file named after the project (e.g. quorta-website.jpg) in src/assets.
+// "image" is optional: use it only for a full web address of an image hosted elsewhere.
+const defaultProjects = [
+  { id: "p1", title: "Quorta website", category: "Website", year: "2026", image: "",
+    description: "My personal portfolio website, built to present my skills and keep growing over time.",
+    details: "This is the site you are on now. It brings my introduction, skills, resume and contact details together in one place. I plan to keep improving it and make it more useful.", link: "" },
+  { id: "p2", title: "Classic resume", category: "Resume design", year: "2026", image: "", preview: "classic", template: "classic",
+    description: "A clean single-column layout with generous spacing.",
+    details: "Sections: career objective, education, skills, projects. Easy to read and good for printing.", link: "" },
+  { id: "p3", title: "Sidebar resume", category: "Resume design", year: "2026", image: "", preview: "sidebar", template: "sidebar",
+    description: "A two-column layout with contact, skills and qualities in a side panel.",
+    details: "Sections: contact, skills, qualities in the sidebar; career objective, education and projects in the main column.", link: "" },
+  { id: "p4", title: "Header band resume", category: "Resume design", year: "2026", image: "", preview: "band", template: "band",
+    description: "A warm caramel header over a two-column body.",
+    details: "Sections: skills and qualities on the left; career objective, education and projects on the right.", link: "" },
+  { id: "p5", title: "Timeline resume", category: "Resume design", year: "2026", image: "", preview: "timeline", template: "timeline",
+    description: "Education and projects shown along a vertical timeline.",
+    details: "Sections: about, education timeline, project timeline, skills as tags.", link: "" },
+];
+
+const LOGO="data:image/png;base64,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";
+const asset = (...n) => (n[0] === "logo" ? LOGO : "");
+
+const NAV = ["Home", "About", "Skills", "Projects", "Resume", "Contact"];
+const id = (s) => s.toLowerCase();
+
+function useStored(key, initial) {
+  const [v, setV] = useState(() => {
+    try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : initial; } catch { return initial; }
+  });
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage unavailable */ } }, [key, v]);
+  return [v, setV];
+}
+
+/* ---------- shared pieces ---------- */
+const Section = ({ name, title, children, tint }) => (
+  <section id={id(name)} className={tint ? "bg-ivory/60" : ""}>
+    <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 md:py-28">
+      <h2 className="mb-12 max-w-2xl font-serif text-4xl font-semibold leading-tight sm:text-5xl">{title}</h2>
+      {children}
+    </div>
+  </section>
+);
+const Card = ({ className = "", ...p }) => (
+  <div className={`rounded-2xl border border-beige bg-cream p-6 shadow-soft ${className}`} {...p} />
+);
+const Tag = ({ children }) => (
+  <span className="rounded-full border border-beige bg-ivory px-3 py-1 text-sm text-coffee">{children}</span>
+);
+const Ring = ({ className }) => (
+  <svg aria-hidden="true" viewBox="0 0 200 200" className={className} fill="none" stroke="#B68A60">
+    <circle cx="100" cy="100" r="92" strokeWidth="1.5" opacity=".35" />
+    <circle cx="100" cy="100" r="78" strokeWidth="1" opacity=".25" />
+    <circle cx="100" cy="100" r="60" strokeWidth="1" opacity=".18" />
+  </svg>
+);
+
+/* ---------- navigation ---------- */
+const Logo = ({ size = 34 }) => {
+  const src = asset("logo");
+  return src ? <img src={src} alt="" decoding="async" style={{ height: size, width: "auto" }} /> : null;
+};
+
+function Nav() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-40 border-b border-beige bg-cream/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+        <a href="#home" aria-label="Quorta, home" className="flex items-center gap-2.5 font-serif text-2xl font-semibold"><Logo />{profile.initials}</a>
+        <ul className="hidden gap-8 md:flex">
+          {NAV.map((n) => (
+            <li key={n}><a href={`#${id(n)}`} className="text-sm text-coffee transition-colors hover:text-espresso">{n}</a></li>
+          ))}
+        </ul>
+        <button className="rounded-full p-2 md:hidden" aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </nav>
+      {open && (
+        <ul id="mobile-menu" className="border-t border-beige bg-cream px-5 pb-4 md:hidden">
+          {NAV.map((n) => (
+            <li key={n}><a href={`#${id(n)}`} onClick={() => setOpen(false)}
+              className="block border-b border-beige/70 py-4 font-serif text-2xl last:border-0">{n}</a></li>
+          ))}
+        </ul>
+      )}
+    </header>
+  );
+}
+
+/* ---------- home ---------- */
+function Home() {
+  return (
+    <section id="home" className="relative overflow-hidden">
+      <Ring className="pointer-events-none absolute -right-24 top-10 h-[26rem] w-[26rem] md:-right-10 md:h-[34rem] md:w-[34rem]" />
+      <div className="hero-in relative mx-auto flex min-h-[calc(100svh-65px)] max-w-6xl flex-col justify-center px-5 py-20 sm:px-8">
+        <p className="mb-6 text-sm text-coffee">{profile.location}</p>
+        <h1 className="max-w-4xl break-words font-serif text-5xl font-semibold leading-[1.05] sm:text-7xl md:text-8xl">
+          Hello, I’m <em className="font-medium italic text-coffee">{profile.name}.</em>
+        </h1>
+        <p className="mt-6 max-w-xl font-serif text-2xl leading-snug text-coffee sm:text-3xl">{profile.tagline}</p>
+        <p className="mt-6 max-w-lg leading-relaxed text-coffee">{profile.intro}</p>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <a href="#projects" className="btn btn-primary">Explore My Work</a>
+          <a href="#resume" className="btn btn-ghost">View My Resume</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- about ---------- */
+function About() {
+  return (
+    <Section name="About" title="A little about me" tint>
+      <div className="grid gap-12 lg:grid-cols-5">
+        <div className="space-y-5 leading-relaxed text-coffee lg:col-span-3">
+          {profile.about.map((p, i) => <p key={i} className="max-w-prose">{p}</p>)}
+          <div className="pt-4">
+            <h3 className="mb-3 font-serif text-2xl text-espresso">Interests</h3>
+            <div className="flex flex-wrap gap-2">{profile.interests.map((t, i) => <Tag key={i}>{t}</Tag>)}</div>
+          </div>
+        </div>
+        <div className="space-y-6 lg:col-span-2">
+          <Card>
+            <h3 className="mb-4 font-serif text-2xl">Education</h3>
+            <ul className="space-y-4">
+              {profile.education.map((e, i) => (
+                <li key={i} className="border-l-2 border-caramel pl-4">
+                  <p className="font-medium">{e.title}</p>
+                  <p className="text-sm text-coffee">{e.place} · {e.period}</p>
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card>
+            <h3 className="mb-3 font-serif text-2xl">Qualities &amp; goals</h3>
+            <div className="mb-4 flex flex-wrap gap-2">{profile.qualities.map((q, i) => <Tag key={i}>{q}</Tag>)}</div>
+            <p className="text-sm leading-relaxed text-coffee">{profile.goals}</p>
+          </Card>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/* ---------- skills (editable) ---------- */
+function Skills({ skills, setSkills, editing }) {
+  const upd = (i, patch) => setSkills(skills.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  return (
+    <Section name="Skills" title="What I bring">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {skills.map((s, i) => (
+          <Card key={s.id}>
+            {editing ? (
+              <input aria-label="Category name" className="field mb-4 font-serif text-xl" value={s.category}
+                onChange={(e) => upd(i, { category: e.target.value })} />
+            ) : <h3 className="mb-4 font-serif text-2xl">{s.category}</h3>}
+            <ul className="flex flex-wrap gap-2">
+              {s.items.map((it, k) => (
+                <li key={k}>
+                  {editing ? (
+                    <span className="flex items-center gap-1 rounded-full border border-beige bg-ivory pl-3">
+                      <input aria-label="Skill" className="w-28 bg-transparent py-1 text-sm focus:outline-none" value={it}
+                        onChange={(e) => upd(i, { items: s.items.map((x, y) => (y === k ? e.target.value : x)) })} />
+                      <button aria-label={`Remove ${it}`} className="p-1.5 text-coffee hover:text-espresso"
+                        onClick={() => upd(i, { items: s.items.filter((_, y) => y !== k) })}><X size={14} /></button>
+                    </span>
+                  ) : <Tag>{it}</Tag>}
+                </li>
+              ))}
+            </ul>
+            {editing && (
+              <div className="mt-4 flex gap-3 text-sm">
+                <button className="inline-flex items-center gap-1 text-coffee hover:text-espresso"
+                  onClick={() => upd(i, { items: [...s.items, "New skill"] })}><Plus size={14} /> Add skill</button>
+                <button className="inline-flex items-center gap-1 text-coffee hover:text-espresso"
+                  onClick={() => setSkills(skills.filter((_, j) => j !== i))}><Trash2 size={14} /> Remove category</button>
+              </div>
+            )}
+          </Card>
+        ))}
+      </div>
+      {editing && (
+        <button className="btn btn-ghost mt-6"
+          onClick={() => setSkills([...skills, { id: "c" + Date.now(), category: "New category", items: ["New skill"] }])}>
+          <Plus size={16} /> Add category
+        </button>
+      )}
+    </Section>
+  );
+}
+
+/* ---------- projects ---------- */
+const Wire = ({ k }) => {
+  const l = "#DED2C1", d = "#B68A60", s = "#795C48";
+  const ln = (x, y, w, n) => Array.from({ length: n }, (_, i) => <rect key={i} x={x} y={y + i * 6} width={i % 3 === 2 ? w * 0.6 : w} height="2.5" rx="1" fill={l} />);
+  return (
+    <svg viewBox="0 0 120 90" className="h-full w-full bg-ivory p-3" aria-hidden="true">
+      <rect x="22" y="4" width="76" height="82" rx="3" fill="#F7F2E8" stroke={l} />
+      {k === "classic" && <><rect x="30" y="12" width="34" height="5" fill={s} />{ln(30, 24, 60, 3)}{ln(30, 46, 60, 3)}{ln(30, 68, 60, 2)}</>}
+      {k === "sidebar" && <><rect x="22" y="4" width="26" height="82" fill={l} /><circle cx="35" cy="17" r="6" fill={d} />{ln(27, 30, 16, 4)}<rect x="54" y="12" width="34" height="5" fill={s} />{ln(54, 24, 38, 3)}{ln(54, 46, 38, 3)}</>}
+      {k === "band" && <><rect x="22" y="4" width="76" height="22" fill={d} /><rect x="30" y="11" width="30" height="5" fill={s} />{ln(28, 34, 20, 4)}{ln(54, 34, 38, 3)}{ln(54, 56, 38, 3)}</>}
+      {k === "timeline" && <><rect x="30" y="12" width="34" height="5" fill={s} /><rect x="36" y="26" width="1.5" height="50" fill={d} />{[28, 46, 64].map((y) => <circle key={y} cx="37" cy={y} r="3" fill={d} />)}{ln(44, 26, 46, 2)}{ln(44, 44, 46, 2)}{ln(44, 62, 46, 2)}</>}
+    </svg>
+  );
+};
+
+function Thumb({ p }) {
+  const [bad, setBad] = useState(false);
+  const src = asset(p.title, p.id) || p.image;
+  if (p.preview && !src) return <Wire k={p.preview} />;
+  if (src && !bad)
+    return <img src={src} alt={p.title} loading="lazy" decoding="async" onError={() => setBad(true)}
+      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />;
+  return (
+    <div className="relative flex h-full w-full items-center justify-center bg-ivory">
+      <Ring className="absolute h-3/4" />
+      <span className="font-serif text-6xl text-caramel/70">{(p.title.replace(/[\[\]]/g, "")[0] || "P").toUpperCase()}</span>
+    </div>
+  );
+}
+
+function ProjectForm({ project, onSave, onCancel, onDelete }) {
+  const [f, setF] = useState(project);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const row = (k, label, area) => (
+    <div>
+      <label className="label" htmlFor={"pf-" + k}>{label}</label>
+      {area ? <textarea id={"pf-" + k} rows={3} className="field" value={f[k]} onChange={set(k)} />
+        : <input id={"pf-" + k} className="field" value={f[k]} onChange={set(k)} />}
+    </div>
+  );
+  return (
+    <Modal onClose={onCancel} label="Edit project">
+      <h3 className="mb-5 font-serif text-3xl">Edit project</h3>
+      <div className="space-y-4">
+        {row("title", "Title")}
+        <div className="grid gap-4 sm:grid-cols-2">{row("category", "Category")}{row("year", "Year")}</div>
+        {row("description", "Short description", true)}
+        {row("details", "Project details", true)}
+        {row("image", "Image URL or /public path (optional)")}
+        {row("link", "Project link (optional)")}
+      </div>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <button className="btn btn-primary" onClick={() => onSave(f)}>Save project</button>
+        <button className="btn btn-ghost" onClick={onCancel}>Cancel</button>
+        <button className="btn ml-auto text-coffee hover:text-espresso" onClick={() => onDelete(f.id)}><Trash2 size={16} /> Delete</button>
+      </div>
+    </Modal>
+  );
+}
+
+function Modal({ children, onClose, label }) {
+  useEffect(() => {
+    const k = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; };
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/50 p-0 sm:items-center sm:p-6" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}
+        className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-beige bg-cream p-6 shadow-soft sm:rounded-3xl sm:p-8">
+        <button aria-label="Close" onClick={onClose} className="absolute right-4 top-4 rounded-full p-2 text-coffee hover:bg-ivory"><X size={20} /></button>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Projects({ projects, setProjects, editing, setTpl }) {
+  const [view, setView] = useState(null);
+  const [edit, setEdit] = useState(null);
+  const save = (p) => {
+    setProjects(projects.some((x) => x.id === p.id) ? projects.map((x) => (x.id === p.id ? p : x)) : [...projects, p]);
+    setEdit(null);
+  };
+  const blank = () => ({ id: "p" + Date.now(), title: "New project", category: "Category", year: "", image: "", description: "", details: "", link: "" });
+  return (
+    <Section name="Projects" title="Selected work" tint>
+      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map((p) => (
+          <article key={p.id} className="group">
+            <button className="block w-full text-left" onClick={() => setView(p)} aria-label={`View details: ${p.title}`}>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-beige shadow-soft">
+                <Thumb p={p} />
+                <div className="absolute inset-0 flex items-end bg-espresso/70 p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+                  <p className="text-sm leading-relaxed text-cream">{p.description}</p>
+                </div>
+              </div>
+              <div className="mt-4 flex items-baseline justify-between gap-3">
+                <h3 className="font-serif text-2xl">{p.title}</h3>
+                <span className="shrink-0 text-sm text-coffee">{p.category}{p.year && `, ${p.year}`}</span>
+              </div>
+            </button>
+            {editing && <button className="mt-2 inline-flex items-center gap-1 text-sm text-coffee hover:text-espresso" onClick={() => setEdit(p)}><Pencil size={14} /> Edit</button>}
+          </article>
+        ))}
+      </div>
+      {editing && <button className="btn btn-ghost mt-10" onClick={() => setEdit(blank())}><Plus size={16} /> Add project</button>}
+
+      {view && (
+        <Modal onClose={() => setView(null)} label={view.title}>
+          <div className="mb-5 aspect-[4/3] overflow-hidden rounded-2xl border border-beige"><Thumb p={view} /></div>
+          <p className="text-sm text-coffee">{view.category}{view.year && `, ${view.year}`}</p>
+          <h3 className="mb-3 font-serif text-3xl">{view.title}</h3>
+          <p className="mb-3 leading-relaxed text-coffee">{view.description}</p>
+          <p className="leading-relaxed text-coffee">{view.details}</p>
+          {view.template && <button className="btn btn-primary mt-6" onClick={() => { setTpl(view.template); setView(null); location.hash = "resume"; }}>See it as my resume</button>}
+          {view.link && <a className="btn btn-primary mt-6" href={view.link} target="_blank" rel="noopener noreferrer">Visit project</a>}
+        </Modal>
+      )}
+      {edit && <ProjectForm project={edit} onSave={save} onCancel={() => setEdit(null)}
+        onDelete={(pid) => { setProjects(projects.filter((x) => x.id !== pid)); setEdit(null); }} />}
+    </Section>
+  );
+}
+
+/* ---------- resume ---------- */
+const TPLS = [["classic", "Classic"], ["sidebar", "Sidebar"], ["band", "Header band"], ["timeline", "Timeline"]];
+function Resume({ skills, projects, tpl, setTpl }) {
+  const contact = [profile.location, profile.email, profile.phone].filter(Boolean);
+  const H = ({ children, bar }) => bar
+    ? <h4 className="mb-2 mt-6 bg-espresso px-3 py-1.5 text-sm font-semibold text-cream">{children}</h4>
+    : <h4 className="mb-3 mt-7 border-b border-beige pb-2 font-serif text-2xl">{children}</h4>;
+  const item = (t, s, n) => <><p className="font-medium">{t} <span className="font-normal text-coffee">{s}</span></p>{n && <p className="text-sm text-coffee">{n}</p>}</>;
+  const obj = <p className="text-coffee">{profile.objective}</p>;
+  const edu = profile.education.map((e, i) => <div key={i} className="mb-3">{item(e.title, "· " + e.place, e.period)}</div>);
+  const pr = projects.map((p) => <div key={p.id} className="mb-3">{item(p.title, `· ${p.category}${p.year ? ", " + p.year : ""}`, p.description)}</div>);
+  const sk = skills.map((s) => <p key={s.id} className="mb-1 text-coffee"><strong className="font-medium text-espresso">{s.category}: </strong>{s.items.join(", ")}</p>);
+  const chips = <div className="flex flex-wrap gap-2">{skills.flatMap((s) => s.items).map((t, i) => <Tag key={i}>{t}</Tag>)}</div>;
+  const qual = <ul className="list-disc pl-5 text-coffee">{profile.qualities.map((q, i) => <li key={i}>{q}</li>)}</ul>;
+  const cl = <ul className="space-y-1 break-words text-sm text-coffee">{contact.map((c, i) => <li key={i}>{c}</li>)}</ul>;
+  const name = <h3 className="font-serif text-4xl font-semibold">{profile.name}</h3>;
+  const extra = (bar) => <>
+    {profile.achievements.length > 0 && <><H bar={bar}>Achievements</H><ul className="list-disc pl-5 text-coffee">{profile.achievements.map((a, i) => <li key={i}>{a}</li>)}</ul></>}
+    {profile.experience.length > 0 && <><H bar={bar}>Experience</H>{profile.experience.map((e, i) => <div key={i} className="mb-3">{item(e.title, "· " + e.place, e.period)}</div>)}</>}
+  </>;
+  const tl = (items) => <ol className="ml-1.5 border-l-2 border-caramel pl-6">{items.map((x, i) => <li key={i} className="relative">
+    <span className="absolute -left-[1.95rem] top-1.5 h-2.5 w-2.5 rounded-full bg-caramel" />{x}</li>)}</ol>;
+  const body = {
+    classic: <>
+      <header className="border-b border-caramel pb-5">{name}<p className="mt-1 text-coffee">{contact.join("  ·  ")}</p></header>
+      <H>Career objective</H>{obj}<H>Education</H>{edu}<H>Skills</H>{sk}<H>Projects</H>{pr}{extra(false)}</>,
+    sidebar: <div className="grid gap-8 md:grid-cols-3">
+      <aside className="rounded-xl bg-ivory p-5">
+        {asset("photo") ? <img src={asset("photo")} alt={profile.name} className="h-24 w-24 rounded-full border-2 border-caramel object-cover" /> : <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-caramel font-serif text-4xl">{profile.name[0]}</div>}
+        <H bar>Contact</H>{cl}<H bar>Skills</H>{sk}<H bar>Qualities</H>{qual}</aside>
+      <div className="md:col-span-2">{name}<H>Career objective</H>{obj}<H>Education</H>{edu}<H>Projects</H>{pr}{extra(false)}</div></div>,
+    band: <>
+      <header className="-mx-6 -mt-6 mb-6 rounded-t-2xl bg-caramel px-6 py-8 text-espresso sm:-mx-10 sm:-mt-10 sm:px-10">{name}<p className="mt-1">{contact.join("  ·  ")}</p></header>
+      <div className="grid gap-8 md:grid-cols-3">
+        <div><H bar>Skills</H>{sk}<H bar>Qualities</H>{qual}</div>
+        <div className="md:col-span-2"><H bar>Career objective</H>{obj}<H bar>Education</H>{edu}<H bar>Projects</H>{pr}{extra(true)}</div></div></>,
+    timeline: <>
+      <header className="pb-2">{name}<p className="mt-1 text-coffee">{contact.join("  ·  ")}</p></header>
+      <H>About</H>{obj}<H>Education</H>{tl(edu)}<H>Projects</H>{tl(pr)}<H>Skills</H>{chips}{extra(false)}</>,
+  }[tpl];
+  return (
+    <Section name="Resume" title="My resume">
+      <p className="mb-4 max-w-xl text-sm text-coffee">Pick a layout, then download it. In the print window choose “Save as PDF”.</p>
+      {asset("resume.pdf")
+        ? <a className="btn btn-primary mb-4" href={asset("resume.pdf")} download><Download size={16} /> Download Resume as PDF</a>
+        : <button className="btn btn-primary mb-4" onClick={() => window.print()}><Download size={16} /> Download Resume as PDF</button>}
+      <div role="group" aria-label="Resume layout" className="mb-6 flex flex-wrap gap-2">
+        {TPLS.map(([k, l]) => <button key={k} aria-pressed={tpl === k} onClick={() => setTpl(k)} className={`btn !py-2 ${tpl === k ? "btn-primary" : "btn-ghost"}`}>{l}</button>)}
+      </div>
+      <article id="resume-sheet" className="rounded-2xl border border-beige bg-white p-6 shadow-soft sm:p-10">{body}</article>
+    </Section>
+  );
+}
+
+/* ---------- contact ---------- */
+function Contact() {
+  const empty = { name: "", email: "", subject: "", message: "" };
+  const [f, setF] = useState(empty);
+  const [err, setErr] = useState({});
+  const [sent, setSent] = useState(false);
+  const live = socials.filter((s) => s.url || s.handle);
+
+  const validate = () => {
+    const e = {};
+    if (f.name.trim().length < 2) e.name = "Enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) e.email = "Enter a valid email address, like name@example.com.";
+    if (f.subject.trim().length < 3) e.subject = "Enter a subject.";
+    if (f.message.trim().length < 10) e.message = "Write at least 10 characters.";
+    return e;
+  };
+  const submit = (ev) => {
+    ev.preventDefault();
+    const e = validate(); setErr(e); setSent(false);
+    if (Object.keys(e).length) return;
+    // No backend: open the visitor's mail app with the message prefilled.
+    const body = `${f.message}\n\n— ${f.name} (${f.email})`;
+    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(f.subject)}&body=${encodeURIComponent(body)}`;
+    setSent(true); setF(empty);
+  };
+  const fld = (k, label, type = "text", area) => (
+    <div>
+      <label className="label" htmlFor={"c-" + k}>{label}</label>
+      {area ? <textarea id={"c-" + k} rows={5} className="field" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}
+          aria-invalid={!!err[k]} aria-describedby={err[k] ? "e-" + k : undefined} />
+        : <input id={"c-" + k} type={type} className="field" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}
+          aria-invalid={!!err[k]} aria-describedby={err[k] ? "e-" + k : undefined} />}
+      {err[k] && <p id={"e-" + k} className="mt-1 text-sm text-espresso underline decoration-caramel underline-offset-4">{err[k]}</p>}
+    </div>
+  );
+  return (
+    <Section name="Contact" title="Let’s talk" tint>
+      <div className="grid gap-12 lg:grid-cols-5">
+        <div className="space-y-6 lg:col-span-2">
+          <div>
+            <p className="mb-1 text-sm text-coffee">Email</p>
+            {profile.email
+              ? <a className="font-serif text-2xl underline decoration-caramel underline-offset-4" href={`mailto:${profile.email}`}>{profile.email}</a>
+              : <p className="font-serif text-2xl text-coffee">[Add your email in src/data.js]</p>}
+          </div>
+          {live.length > 0 && (
+            <div>
+              <p className="mb-2 text-sm text-coffee">Elsewhere</p>
+              <ul className="flex flex-wrap gap-2">
+                {live.map((s) => <li key={s.label}>{s.url ? <a className="btn btn-ghost !py-2" href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a> : <span className="inline-block rounded-full border border-beige px-4 py-2 text-sm text-coffee">{s.label}: {s.handle}</span>}</li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+        <form onSubmit={submit} noValidate className="space-y-4 rounded-2xl border border-beige bg-cream p-6 shadow-soft sm:p-8 lg:col-span-3">
+          <div className="grid gap-4 sm:grid-cols-2">{fld("name", "Name")}{fld("email", "Email", "email")}</div>
+          {fld("subject", "Subject")}
+          {fld("message", "Message", "text", true)}
+          <button className="btn btn-primary" type="submit"><Mail size={16} /> Send message</button>
+          <p role="status" className="min-h-5 text-sm text-coffee">
+            {sent && (profile.email
+              ? <span className="inline-flex items-center gap-1"><Check size={14} /> Your mail app should open with the message ready to send.</span>
+              : "Add your email address in src/data.js so messages have somewhere to go.")}
+          </p>
+        </form>
+      </div>
+    </Section>
+  );
+}
+
+/* ---------- app ---------- */
+/* ---------- opening animation ---------- */
+function Intro() {
+  const [phase, setPhase] = useState(() => {
+    let seen = false;
+    try { seen = sessionStorage.getItem("quorta-intro") === "1"; } catch { /* ignore */ }
+    const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return seen || calm ? "gone" : "play";
+  });
+  useEffect(() => {
+    if (phase !== "play") return;
+    document.body.style.overflow = "hidden";
+    try { sessionStorage.setItem("quorta-intro", "1"); } catch { /* ignore */ }
+    const a = setTimeout(() => setPhase("exit"), 2100);
+    const b = setTimeout(() => setPhase("gone"), 3000);
+    const skip = () => setPhase((p) => (p === "play" ? "exit" : p));
+    window.addEventListener("keydown", skip);
+    return () => { clearTimeout(a); clearTimeout(b); window.removeEventListener("keydown", skip); };
+  }, []);
+  useEffect(() => {
+    if (phase !== "play") document.documentElement.dataset.intro = "done";
+    if (phase === "gone") document.body.style.overflow = "";
+  }, [phase]);
+  if (phase === "gone") return null;
+  return (
+    <div className={`intro ${phase === "exit" ? "intro-exit" : ""}`} aria-hidden="true" onClick={() => setPhase("exit")}>
+      <div className="intro-inner">
+        <Logo size={64} />
+        <span className="intro-word">
+          {profile.initials.split("").map((c, i) => <span key={i} style={{ animationDelay: `${0.45 + i * 0.07}s` }}>{c}</span>)}
+        </span>
+        <span className="intro-line" />
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [skills, setSkills] = useStored("quorta2-skills", defaultSkills);
+  const [projects, setProjects] = useStored("quorta2-projects", defaultProjects);
+  const [editing, setEditing] = useState(false);
+  const [tpl, setTpl] = useState("classic");
+  return (
+    <>
+      <Intro />
+      <a href="#about" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-espresso focus:px-4 focus:py-2 focus:text-cream">Skip to content</a>
+      <Nav />
+      <main>
+        <Home /><About />
+        <Skills skills={skills} setSkills={setSkills} editing={editing} />
+        <Projects projects={projects} setProjects={setProjects} editing={editing} setTpl={setTpl} />
+        <Resume skills={skills} projects={projects} tpl={tpl} setTpl={setTpl} />
+        <Contact />
+      </main>
+      <footer className="border-t border-beige">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-coffee sm:px-8">
+          <p>© {new Date().getFullYear()} Quorta · {profile.name}</p>
+          <div className="flex gap-4">
+            <button className="underline decoration-caramel underline-offset-4" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+              {editing ? "Done editing" : "Edit content"}
+            </button>
+            {editing && <button className="underline decoration-caramel underline-offset-4"
+              onClick={() => { setSkills(defaultSkills); setProjects(defaultProjects); }}>Reset</button>}
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}
+
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script></body></html>
